@@ -2,7 +2,9 @@
 
 **Ziel** ist ein in fünf bis zehn Minuten spielbares Abenteuer. Amelie erkundet ein Walddorf in Echtzeit. Berührt sie einen sichtbaren Gegner, wechselt das Spiel in einen seitlichen, rundenbasierten Kampf ohne Zeitdruck. Die gesamte Runde soll auf dem Legion Go S ohne Maus oder Tastatur spielbar sein.
 
-**Stand 0.1.1** Die Waldlichtung ist begehbar. Bewegung, Kollision am Brunnen, Pause und Stick-Totzone wurden mit simulierten Eingaben in Godot geprüft. Im Webexport wurden Bewegung und Mausbedienung geprüft. Simulierte Touch-Eingaben testen Wegfindung und Pause. Der Test mit echtem Controller und auf dem Legion Go S steht aus. Die Kampfwerte sind Vorschläge.
+**Stand** Ein erster Kampf gegen einen sichtbaren Schleim ist spielbar. Angriff, Verteidigung, Heiltrank und Flucht sind umgesetzt. Die Kampfansicht und der Schleim sind Platzhalter. Speichern und Quest fehlen noch.
+
+**Stand der Erkundung 0.1.1** Die Waldlichtung ist begehbar. Bewegung, Kollision am Brunnen, Pause und Stick-Totzone wurden mit simulierten Eingaben in Godot geprüft. Im Webexport wurden Bewegung und Mausbedienung geprüft. Simulierte Touch-Eingaben testen Wegfindung und Pause. Der Test mit echtem Controller und auf dem Legion Go S steht aus. Die Kampfwerte sind Vorschläge.
 
 **Start** In Godot 4.8 mit F5 starten. Shift oder B zum Rennen, M oder Start für das Menü. Im Menü mit E oder A bestätigen. Ein Klick oder Tipp setzt ein Laufziel, ein Doppelklick lässt Amelie rennen. Das Menü ist auch per Schaltfläche erreichbar. Für den Webexport die 4.8-Exportvorlagen installieren, den Ordner `build/web` anlegen und das Preset Web verwenden. Lokal mit `python3 -m http.server 8173 --bind 127.0.0.1 --directory build/web` starten.
 

@@ -4,6 +4,11 @@ const DIRECTIONS = ["west", "east", "north", "south"]
 @onready var world = $Screen/World
 @onready var player = $Screen/World/Clearing/Amelie
 @onready var camera = $Screen/World/Camera
+var battle = preload("res://scripts/combat.gd").new()
+var enemy := Node2D.new()
+var enemy_alive := true
+var enemy_cooldown := false
+var enemy_time := 0.0
 var deadzone := 0.22
 var pad := false
 var menu := false
@@ -89,6 +94,9 @@ func _ready() -> void:
 	$UI.add_child(panel)
 	panel.add_child(label)
 	label.position = Vector2(16, 10)
+	add_child(battle)
+	battle.finished.connect(_battle_finished)
+	_spawn_enemy()
 	_build_guide()
 	_build_character_test()
 	$UI.add_child(hint)
@@ -173,6 +181,19 @@ func _follow() -> void:
 
 func _process(delta: float) -> void:
 	_follow()
+	if enemy_alive and not menu and not battle.active:
+		enemy_time += delta
+		enemy.position.x = 530 + 15 * sin(enemy_time)
+		var distance: float = player.position.distance_to(enemy.position)
+		if enemy_cooldown and distance > 36:
+			enemy_cooldown = false
+		if not enemy_cooldown and distance < 15:
+			player.path.clear()
+			player.marker.hide()
+			world.get_node("Clearing").process_mode = PROCESS_MODE_DISABLED
+			toolbar.hide()
+			hint.hide()
+			battle.begin()
 	if not menu:
 		hint_time -= delta
 		hint.visible = hint_time > 0
@@ -185,7 +206,7 @@ func _connection(_id: int, connected: bool) -> void:
 	_refresh()
 
 func _input(event: InputEvent) -> void:
-	if not is_node_ready():
+	if not is_node_ready() or battle.active:
 		return
 	if event is InputEventJoypadMotion and absf(event.axis_value) < 0.45:
 		return
@@ -200,6 +221,8 @@ func _input(event: InputEvent) -> void:
 		_character_input(event)
 
 func _physics_process(_delta: float) -> void:
+	if battle.active:
+		return
 	if suppress_menu_input:
 		suppress_menu_input = false
 		return
@@ -551,3 +574,30 @@ func _character_input(event: InputEvent) -> void:
 			return
 	suppress_menu_input = true
 	get_viewport().set_input_as_handled()
+
+func _spawn_enemy() -> void:
+	enemy.position = Vector2(530, 270)
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([Vector2(-10, 0), Vector2(-11, -7), Vector2(-7, -13), Vector2(0, -16), Vector2(8, -12), Vector2(11, -6), Vector2(10, 0)])
+	body.color = Color("7ed5a0")
+	enemy.add_child(body)
+	for x in [-4, 4]:
+		var eye := Polygon2D.new()
+		eye.polygon = PackedVector2Array([Vector2(-1,-1), Vector2(1,-1), Vector2(1,1), Vector2(-1,1)])
+		eye.position = Vector2(x,-8)
+		eye.color = Color("263844")
+		enemy.add_child(eye)
+	world.get_node("Clearing").add_child(enemy)
+
+func _battle_finished(result: String) -> void:
+	if result == "sieg":
+		enemy_alive = false
+		enemy.hide()
+	elif result == "niederlage":
+		player.position = Vector2(320, 252)
+	else:
+		enemy_cooldown = true
+		player.position = enemy.position + Vector2(-22, 0)
+	world.get_node("Clearing").process_mode = PROCESS_MODE_INHERIT
+	toolbar.show()
+	_follow()
