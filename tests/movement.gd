@@ -44,7 +44,7 @@ func _test_game() -> void:
 	stick.axis_value = 0.0
 	Input.parse_input_event(stick)
 	await _frames(3)
-	for code in [KEY_UP, KEY_ENTER, KEY_RIGHT, KEY_RIGHT]:
+	for code in [KEY_UP, KEY_UP, KEY_ENTER, KEY_RIGHT, KEY_RIGHT]:
 		_key(code,true)
 		await _frames(2)
 		_key(code,false)
@@ -60,9 +60,11 @@ func _test_game() -> void:
 	down.pressed = true
 	Input.parse_input_event(down)
 	await _frames(3)
-	assert(game.selected == 0, "Joypad-Auswahl")
+	assert(game.selected == 4, "Joypad-Auswahl")
 	assert(game.choices[0].text == "Weiter")
-	assert(game.choices[0].get_rect().has_point(game.selection_arrow.position), "Auswahlpfeil")
+	assert(game.choices[game.selected].get_rect().has_point(game.selection_arrow.position), "Auswahlpfeil")
+	game.selected = 0
+	game._refresh()
 	var button := InputEventJoypadButton.new()
 	button.button_index = JOY_BUTTON_A
 	button.pressed = true

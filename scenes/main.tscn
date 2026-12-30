@@ -24,12 +24,12 @@ render_target_update_mode = 4
 y_sort_enabled = true
 script = ExtResource("2")
 
-[node name="Player" type="CharacterBody2D" parent="Screen/World/Clearing"]
+[node name="Amelie" type="CharacterBody2D" parent="Screen/World/Clearing"]
 position = Vector2(320, 252)
 motion_mode = 1
 script = ExtResource("3")
 
-[node name="Feet" type="CollisionShape2D" parent="Screen/World/Clearing/Player"]
+[node name="Feet" type="CollisionShape2D" parent="Screen/World/Clearing/Amelie"]
 position = Vector2(0, -2.5)
 shape = SubResource("Feet")
 

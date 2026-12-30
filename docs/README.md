@@ -12,6 +12,7 @@ Wenn du zum ersten Mal programmierst, arbeite die Kapitel der Reihe nach durch. 
 | [4 · Welt und Animation](04-welt.md) | Wie entstehen Bäume, Hindernisse und laufende Figuren? |
 | [5 · Kamera und Menü](05-kamera.md) | Wie passen sich Spielfeld und Menü an das Fenster an? |
 | [6 · Testen und Fehler suchen](06-tests.md) | Wie prüfe ich eine Änderung, bevor sie online geht? |
+| [8 · Charaktertest](08-charaktertest.md) | Wie prüfe ich die Figuren und ihre Animationen? |
 | [7 · GitHub Pages](07-deployment.md) | Wie wird aus meinem Commit ein spielbarer Webexport? |
 
 ## Welche Datei ändere ich?

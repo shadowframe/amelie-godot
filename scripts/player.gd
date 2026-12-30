@@ -1,31 +1,38 @@
 extends CharacterBody2D
 
-const SHEET = preload("res://assets/camelot_ [version 1.0]/guinevere_.png")
+const SHEET = preload("res://assets/amelie/animation/amelie.png")
+const DIRECTIONS = ["unten", "links", "rechts", "oben"]
+const ACTIONS = ["idle", "gehen", "rennen", "interaktion", "treffer"]
+const COUNTS = [4, 8, 8, 4, 3]
 var sprite := AnimatedSprite2D.new()
-var facing := "right"
+var facing := "unten"
 var running := false
+
+static func create_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	var index := 0
+	for direction in DIRECTIONS:
+		for action in ACTIONS.size():
+			var name: String = ACTIONS[action] + "_" + direction
+			frames.add_animation(name)
+			frames.set_animation_speed(name, 1.0 / [0.18, 0.12, 0.085, 0.12, 0.12][action])
+			frames.set_animation_loop(name, action < 3)
+			for i in COUNTS[action]:
+				var texture := AtlasTexture.new()
+				texture.atlas = SHEET
+				texture.region = Rect2(index * 32, 0, 32, 32)
+				frames.add_frame(name, texture)
+				index += 1
+	return frames
 
 func _ready() -> void:
 	add_child(marker)
 	marker.top_level = true
 	marker.hide()
-	var frames := SpriteFrames.new()
-	for side in ["right", "left"]:
-		for action in ["idle", "run"]:
-			var anim: String = action + side
-			frames.add_animation(anim)
-			frames.set_animation_speed(anim, 10 if action == "run" else 4)
-			for i in range(8 if action == "run" else 4):
-				var frame := AtlasTexture.new()
-				frame.atlas = SHEET
-				var column := i % 4 + (4 if side == "left" else 0)
-				var row := i / 4 + (1 if action == "run" else 0)
-				frame.region = Rect2(column * 32, row * 32, 32, 32)
-				frames.add_frame(anim, frame)
-	sprite.sprite_frames = frames
-	sprite.position.y = -12
+	sprite.sprite_frames = create_frames()
+	sprite.position.y = -14
 	add_child(sprite)
-	sprite.play("idleright")
+	sprite.play("idle_unten")
 
 var path := PackedVector2Array()
 var marker := Line2D.new()
@@ -54,12 +61,15 @@ func _physics_process(delta: float) -> void:
 	if not path.is_empty():
 		direction = position.direction_to(path[0])
 		speed = minf(speed, position.distance_to(path[0]) / delta)
-	if absf(direction.x) > 0.05:
-		facing = "left" if direction.x < 0 else "right"
+	if direction.length_squared() > 0.0025:
+		if absf(direction.x) > absf(direction.y):
+			facing = "links" if direction.x < 0 else "rechts"
+		else:
+			facing = "oben" if direction.y < 0 else "unten"
 	velocity = direction * speed
 	move_and_slide()
 	if not path.is_empty() and get_position_delta().length() < 0.001:
 		path.clear()
 	marker.visible = not path.is_empty()
-	sprite.play(("run" if get_position_delta().length_squared() > 0.00001 else "idle") + facing)
-	sprite.speed_scale = 1.45 if running and velocity != Vector2.ZERO else 1.0
+	sprite.play(("rennen" if running else "gehen") + "_" + facing if get_position_delta().length_squared() > 0.00001 else "idle_" + facing)
+	sprite.speed_scale = 1.0

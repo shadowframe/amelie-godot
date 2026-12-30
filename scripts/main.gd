@@ -2,7 +2,7 @@ extends Node
 
 const DIRECTIONS = ["west", "east", "north", "south"]
 @onready var world = $Screen/World
-@onready var player = $Screen/World/Clearing/Player
+@onready var player = $Screen/World/Clearing/Amelie
 @onready var camera = $Screen/World/Camera
 var deadzone := 0.22
 var pad := false
@@ -15,6 +15,18 @@ var hint := Label.new()
 var surface := Control.new()
 var toolbar := HBoxContainer.new()
 var choices: Array[Button] = []
+var character_test := false
+var test_panel := ColorRect.new()
+var character_select := Button.new()
+var animation_select := Button.new()
+var preview := AnimatedSprite2D.new()
+var test_back := Button.new()
+var selection_background := ColorRect.new()
+var selection_list := ScrollContainer.new()
+var selection_items := VBoxContainer.new()
+var character_index := 0
+var animation_names: Array[String] = []
+var list_open := false
 var help_page := -1
 var guide := ColorRect.new()
 var guide_title := Label.new()
@@ -56,7 +68,7 @@ func _ready() -> void:
 	caption.position = Vector2(0, 4)
 	caption.size = Vector2(54, 22)
 	toggle.add_child(caption)
-	for i in 4:
+	for i in 5:
 		var b := _button(panel, "", Vector2(212 if i == 1 else 256, 28), _activate.bind(i))
 		b.position = Vector2(12, 31 + 32*i)
 		choices.append(b)
@@ -69,11 +81,12 @@ func _ready() -> void:
 	selection_arrow.color = Color("21192b")
 	panel.add_child(selection_arrow)
 	panel.color = Color("201e32f7")
-	panel.size = Vector2(280, 164)
+	panel.size = Vector2(280, 196)
 	$UI.add_child(panel)
 	panel.add_child(label)
 	label.position = Vector2(16, 10)
 	_build_guide()
+	_build_character_test()
 	$UI.add_child(hint)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for item in [label, hint]:
@@ -121,10 +134,10 @@ func _layout() -> void:
 	_follow()
 
 func _layout_ui(window: Vector2, reference: float) -> void:
-	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 188))
+	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 220))
 	# Taller touch targets when portrait width limits the panel scale.
-	var extra := clampf(floorf((window.y / ui_scale - 188) / 4), 0, 16)
-	panel.size.y = 164 + 4 * extra
+	var extra := clampf(floorf((window.y / ui_scale - 220) / 5), 0, 16)
+	panel.size.y = 196 + 5 * extra
 	for item in panel.get_children():
 		if item is Button:
 			var row := choices.find(item)
@@ -140,6 +153,8 @@ func _layout_ui(window: Vector2, reference: float) -> void:
 	var guide_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 236))
 	guide.scale = Vector2.ONE * guide_scale
 	guide.position = ((window - guide.size * guide_scale) / 2).floor()
+	test_panel.scale = Vector2.ONE * guide_scale
+	test_panel.position = ((window - test_panel.size * guide_scale) / 2).floor()
 	var bar_scale := minf(maxf(1.65, reference), minf(window.x / 230, window.y / 170))
 	toolbar.scale = Vector2.ONE * bar_scale
 	toolbar.position = Vector2(window.x - 62 * bar_scale, 7 * bar_scale).floor()
@@ -181,6 +196,7 @@ func _input(event: InputEvent) -> void:
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("pause_game"):
 		help_page = -1
+		character_test = false
 		menu = not menu
 		selected = 0
 	elif menu and Input.is_action_just_pressed("back_game"):
@@ -189,6 +205,8 @@ func _physics_process(_delta: float) -> void:
 	elif Input.is_action_just_pressed("fullscreen"):
 		_fullscreen()
 	elif menu:
+		if character_test:
+			return
 		var change := int(Input.is_action_just_pressed("south")) - int(Input.is_action_just_pressed("north"))
 		var step := int(Input.is_action_just_pressed("east")) - int(Input.is_action_just_pressed("west"))
 		var confirm := Input.is_action_just_pressed("accept_game")
@@ -255,6 +273,9 @@ func _activate(index: int, step := 1) -> void:
 			_fullscreen()
 		3:
 			help_page = 1 if pad else 0
+		4:
+			character_test = true
+			character_select.grab_focus()
 	_refresh()
 
 func _fullscreen() -> void:
@@ -263,8 +284,9 @@ func _fullscreen() -> void:
 
 func _refresh() -> void:
 	world.get_node("Clearing").process_mode = PROCESS_MODE_DISABLED if menu else PROCESS_MODE_INHERIT
-	panel.visible = menu and help_page < 0
-	guide.visible = menu and help_page >= 0
+	panel.visible = menu and help_page < 0 and not character_test
+	guide.visible = menu and help_page >= 0 and not character_test
+	test_panel.visible = menu and character_test
 	if guide.visible:
 		guide_title.text = DEVICES[help_page] + "   " + str(help_page + 1) + "/3"
 		for i in ACTIONS.size():
@@ -275,7 +297,7 @@ func _refresh() -> void:
 	_layout()
 	toolbar.visible = not menu
 	label.text = "AMELIE     /     Waldlichtung     ·     0.1.1"
-	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten", "Steuerung"]
+	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten", "Steuerung", "Charakter Test"]
 	for i in rows.size():
 		choices[i].text = rows[i]
 	for item in panel.get_children():
@@ -302,7 +324,12 @@ func _page(step: int) -> void:
 	_refresh()
 
 func _back() -> void:
-	if help_page >= 0:
+	if character_test and list_open:
+		_close_selection()
+		return
+	elif character_test:
+		character_test = false
+	elif help_page >= 0:
 		help_page = -1
 	else:
 		menu = false
@@ -345,3 +372,122 @@ func _build_guide() -> void:
 	var back := _button(guide, "Zurück", Vector2(264, 28), _back)
 	back.position = Vector2(8, 185)
 	_highlight(back, true)
+
+func _build_character_test() -> void:
+	test_panel.color = Color("201e32fc")
+	test_panel.size = Vector2(280, 220)
+	$UI.add_child(test_panel)
+	var title := Label.new()
+	title.text = "CHARAKTER TEST"
+	title.position = Vector2(14, 8)
+	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_color_override("font_color", Color("ff8659"))
+	test_panel.add_child(title)
+	var labels := ["Charakter", "Aktion und Richtung"]
+	for i in labels.size():
+		var caption := Label.new()
+		caption.text = labels[i]
+		caption.position = Vector2(14, 29 + i * 44)
+		caption.add_theme_font_size_override("font_size", 11)
+		test_panel.add_child(caption)
+	for dropdown in [character_select, animation_select]:
+		dropdown.position = Vector2(14, 44 if dropdown == character_select else 88)
+		dropdown.size = Vector2(252, 25)
+		dropdown.add_theme_font_size_override("font_size", 11)
+		test_panel.add_child(dropdown)
+	character_select.text = "Amelie   v"
+	animation_select.text = "Animation   v"
+	character_select.pressed.connect(_open_selection.bind(true))
+	animation_select.pressed.connect(_open_selection.bind(false))
+	preview.position = Vector2(140, 150)
+	preview.scale = Vector2(2, 2)
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	test_panel.add_child(preview)
+	test_back = _button(test_panel, "Zurück", Vector2(252, 28), _back)
+	test_back.focus_mode = Control.FOCUS_ALL
+	test_back.position = Vector2(14, 185)
+	character_select.focus_neighbor_bottom = animation_select.get_path()
+	animation_select.focus_neighbor_top = character_select.get_path()
+	animation_select.focus_neighbor_bottom = test_back.get_path()
+	test_back.focus_neighbor_top = animation_select.get_path()
+	selection_list.position = Vector2(14, 89)
+	selection_list.size = Vector2(252, 92)
+	selection_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	selection_list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	selection_list.visible = false
+	selection_background.color = Color("29263b")
+	selection_background.visible = false
+	test_panel.add_child(selection_background)
+	test_panel.add_child(selection_list)
+	selection_list.add_child(selection_items)
+	selection_items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_test_character_selected(0)
+
+func _test_character_selected(index: int) -> void:
+	character_index = index
+	character_select.text = ("Amelie" if index == 0 else "Guinevere") + "   v"
+	animation_names.clear()
+	if index == 0:
+		preview.sprite_frames = player.create_frames()
+	else:
+		var old := SpriteFrames.new()
+		var image := load("res://assets/camelot_ [version 1.0]/guinevere_.png") as Texture2D
+		for side in ["rechts", "links"]:
+			for action in ["idle", "gehen"]:
+				var name: String = action + "_" + side
+				old.add_animation(name)
+				old.set_animation_speed(name, 10 if action == "gehen" else 4)
+				for i in (8 if action == "gehen" else 4):
+					var frame := AtlasTexture.new()
+					frame.atlas = image
+					frame.region = Rect2((i % 4 + (4 if side == "links" else 0))*32, (int(i/4) + (1 if action == "gehen" else 0))*32, 32, 32)
+					old.add_frame(name, frame)
+		preview.sprite_frames = old
+	for name in preview.sprite_frames.get_animation_names():
+		if name != "default":
+			animation_names.append(name)
+	if not animation_names.is_empty():
+		_test_animation_selected(0)
+
+func _test_animation_selected(index: int) -> void:
+	var name: String = animation_names[index]
+	animation_select.text = name.replace("_", " · ") + "   v"
+	preview.sprite_frames.set_animation_loop(name, true)
+	preview.play(name)
+
+func _open_selection(characters: bool) -> void:
+	for child in selection_items.get_children():
+		selection_items.remove_child(child)
+		child.queue_free()
+	var entries: Array = ["Amelie", "Guinevere"] if characters else animation_names
+	for i in entries.size():
+		var entry := Button.new()
+		entry.text = str(entries[i]).replace("_", " · ")
+		entry.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		entry.custom_minimum_size = Vector2(224, 28)
+		entry.add_theme_font_size_override("font_size", 11)
+		entry.pressed.connect(_choose_selection.bind(characters, i))
+		selection_items.add_child(entry)
+	selection_list.position.y = 70 if characters else 114
+	selection_list.size.y = 110 if characters else 66
+	selection_list.scroll_vertical = 0
+	selection_background.position = selection_list.position
+	selection_background.size = selection_list.size
+	selection_background.visible = true
+	selection_list.visible = true
+	list_open = true
+	if selection_items.get_child_count():
+		selection_items.get_child(0).grab_focus()
+
+func _choose_selection(characters: bool, index: int) -> void:
+	if characters:
+		_test_character_selected(index)
+	else:
+		_test_animation_selected(index)
+	_close_selection()
+	(character_select if characters else animation_select).grab_focus()
+
+func _close_selection() -> void:
+	selection_list.visible = false
+	selection_background.visible = false
+	list_open = false
