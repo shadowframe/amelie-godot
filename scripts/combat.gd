@@ -76,7 +76,7 @@ func _input(event: InputEvent) -> void:
 	if ended:
 		if event.is_action_pressed("accept_game"):
 			_finish()
-		get_viewport().set_input_as_handled()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("west") or event.is_action_pressed("east"):
 		choice = (choice + 1) % 4
