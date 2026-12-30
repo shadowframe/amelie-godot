@@ -59,13 +59,15 @@ func _physics_process(delta: float) -> void:
 	running = Input.is_action_pressed("sprint") or (fast and not path.is_empty())
 	var speed := 112.0 if running else 70.0
 	if not path.is_empty():
+		# Überspringe Rasterpunkte nur, wenn der Fußkörper die Strecke frei erreicht.
+		for index in range(mini(path.size() - 1, 16), 0, -1):
+			if not test_move(global_transform, path[index] - position, null, 0.1):
+				for ignored in index:
+					path.remove_at(0)
+				break
 		direction = position.direction_to(path[0])
 		speed = minf(speed, position.distance_to(path[0]) / delta)
-	if direction.length_squared() > 0.0025:
-		if absf(direction.x) > absf(direction.y):
-			facing = "links" if direction.x < 0 else "rechts"
-		else:
-			facing = "oben" if direction.y < 0 else "unten"
+	_update_facing(direction)
 	velocity = direction * speed
 	move_and_slide()
 	if not path.is_empty() and get_position_delta().length() < 0.001:
@@ -73,3 +75,22 @@ func _physics_process(delta: float) -> void:
 	marker.visible = not path.is_empty()
 	sprite.play(("rennen" if running else "gehen") + "_" + facing if get_position_delta().length_squared() > 0.00001 else "idle_" + facing)
 	sprite.speed_scale = 1.0
+
+func _update_facing(direction: Vector2) -> void:
+	if direction.length_squared() <= 0.0025:
+		return
+	var x := absf(direction.x)
+	var y := absf(direction.y)
+	var horizontal := facing == "links" or facing == "rechts"
+	# Erst bei deutlicher Dominanz die Achse wechseln. Das beruhigt den Stick
+	# und verhindert Flackern an der Grenze zwischen zwei Blickrichtungen.
+	if horizontal:
+		if y > x * 1.25:
+			horizontal = false
+	else:
+		if x > y * 1.25:
+			horizontal = true
+	if horizontal:
+		facing = "links" if direction.x < 0 else "rechts"
+	else:
+		facing = "oben" if direction.y < 0 else "unten"

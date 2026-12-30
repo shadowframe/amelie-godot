@@ -80,3 +80,10 @@ move_and_slide()
 4. Stelle 70.0 wieder her. Prüfe mit W am Brunnen, ob Amelie weiterhin davor stehen bleibt.
 
 **Kontrollfrage:** Wie schnell ist Amelie bei D und Umschalt? Auf freier Strecke 112 Weltpixel pro Sekunde. An einer Wand kann die tatsächlich zurückgelegte Strecke null sein. Genau deshalb schaut die Animation auf die gemessene Bewegung.
+
+
+## Stabile Blickrichtung bei diagonaler Bewegung
+
+Die Spielfigur besitzt vier Blickrichtungen. In `_update_facing` bleibt die bisherige Achse erhalten, solange die andere Achse nicht mehr als 25 Prozent stärker ist. So verursachen kleine Schwankungen am Stick keinen schnellen Wechsel der Animation. Bei einer klaren Richtungsänderung wechselt die Ansicht weiterhin sofort. Die Bewegung selbst bleibt unverändert.
+
+Bei Klickwegen prüft `test_move`, ob Amelies Fußkollision eine direkte Strecke zu einem weiter entfernten Wegpunkt zurücklegen kann. Nur freie Strecken überspringen Zwischenpunkte. Das glättet die kleinen Treppenstufen des Suchrasters und erhält die Hinderniskollision.
