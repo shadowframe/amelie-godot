@@ -22,9 +22,9 @@ var guide_values: Array[Label] = []
 const DEVICES := ["Tastatur", "Joypad", "Maus & Touch"]
 const ACTIONS := ["Gehen", "Rennen", "Menü", "Auswahl", "Bestätigen", "Zurück", "Totzone", "Vollbild"]
 const INPUTS := [
-	["WASD / Pfeile", "Umschalt halten", "M", "W / S oder ↑ / ↓", "E / Eingabe", "Esc", "A / D oder ← / →", "F11"],
-	["Linker Stick / Steuerkreuz", "B halten", "Start", "Stick / Kreuz ↑ ↓", "A", "B", "Stick / Kreuz ← →", "Back / Select"],
-	["Ziel anklicken / antippen", "Doppelklick", "Menü", "Eintrag berühren", "Klick / Tipp", "Zurück / Weiter", "− / +", "Vollbild umschalten"]
+	["WASD / Pfeile", "Umschalt halten", "M", "W / S oder hoch / runter", "E / Eingabe", "Esc", "A / D oder links / rechts", "F11"],
+	["Linker Stick / Steuerkreuz", "B halten", "Start", "Stick / Kreuz hoch / runter", "A", "B", "Stick / Kreuz links / rechts", "Back / Select"],
+	["Ziel anklicken / antippen", "Doppelklick", "Menü", "Eintrag berühren", "Klick / Tipp", "Zurück / Weiter", "- / +", "Vollbild umschalten"]
 ]
 var hint_time := 6.0
 
@@ -60,7 +60,7 @@ func _ready() -> void:
 		var b := _button(panel, "", Vector2(212 if i == 1 else 256, 28), _activate.bind(i))
 		b.position = Vector2(12, 31 + 32*i)
 		choices.append(b)
-	_button(panel, "−", Vector2(36,28), _activate.bind(1,-1)).position = Vector2(12,63)
+	_button(panel, "-", Vector2(36,28), _activate.bind(1,-1)).position = Vector2(12,63)
 	choices[1].position.x = 52
 	choices[1].custom_minimum_size.x = 176
 	_button(panel, "+", Vector2(36,28), _activate.bind(1,1)).position = Vector2(232,63)
@@ -318,8 +318,18 @@ func _build_guide() -> void:
 	guide_title.add_theme_font_size_override("font_size", 13)
 	guide_title.add_theme_color_override("font_color", Color("ff8659"))
 	guide.add_child(guide_title)
-	_button(guide, "←", Vector2(34,28), _page.bind(-1)).position = Vector2(8,7)
-	_button(guide, "→", Vector2(34,28), _page.bind(1)).position = Vector2(238,7)
+	for step in [-1, 1]:
+		var button := _button(guide, "", Vector2(34,28), _page.bind(step))
+		button.name = "Previous" if step < 0 else "Next"
+		button.tooltip_text = "Vorherige Seite" if step < 0 else "Nächste Seite"
+		button.position = Vector2(8 if step < 0 else 238, 7)
+		var arrow := Line2D.new()
+		arrow.points = PackedVector2Array([Vector2(-3,-6), Vector2(3,0), Vector2(-3,6)])
+		arrow.position = Vector2(17,14)
+		arrow.scale.x = step
+		arrow.width = 2
+		arrow.default_color = Color("fff3cb")
+		button.add_child(arrow)
 	for i in ACTIONS.size():
 		var action := Label.new()
 		action.text = ACTIONS[i]

@@ -29,10 +29,17 @@ func _test() -> void:
 	assert(game.menu, "Menü")
 	await _tap(game.choices[3].get_global_rect().get_center())
 	assert(game.guide.visible, "Steuerung")
-	for child in game.guide.get_children():
-		if child is Button and child.text == "→":
-			await _tap(child.get_global_rect().get_center())
-	assert(game.help_page == 1, "Nächste Seite")
+	var next = game.guide.get_node("Next")
+	var previous = game.guide.get_node("Previous")
+	for button in [previous, next]:
+		assert(button.get_child(0) is Line2D and button.text.is_empty())
+	for page in [1, 2, 0]:
+		await _tap(next.get_global_rect().get_center())
+		assert(game.help_page == page, "Nächste Seite")
+		for value in game.guide_values:
+			assert(value.position.x + value.get_minimum_size().x <= game.guide.size.x - 8)
+	await _tap(previous.get_global_rect().get_center())
+	assert(game.help_page == 2, "Vorherige Seite")
 	await _tap(game.guide.get_child(-1).get_global_rect().get_center())
 	assert(game.panel.visible, "Zurück")
 	await _tap(game.choices[0].get_global_rect().get_center())
