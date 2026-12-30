@@ -4,7 +4,6 @@ const DIRECTIONS = ["west", "east", "north", "south"]
 @onready var world = $Screen/World
 @onready var player = $Screen/World/Clearing/Player
 @onready var camera = $Screen/World/Camera
-var close_view := false
 var deadzone := 0.22
 var pad := false
 var menu := false
@@ -25,7 +24,6 @@ func _ready() -> void:
 	_bind("sprint", [KEY_SHIFT], JOY_BUTTON_B)
 	_bind("pause_game", [KEY_ESCAPE, KEY_P], JOY_BUTTON_START)
 	_bind("accept_game", [KEY_ENTER, KEY_E], JOY_BUTTON_A)
-	_bind("zoom_game", [KEY_Z], JOY_BUTTON_Y)
 	_bind("fullscreen", [KEY_F11], JOY_BUTTON_BACK)
 	pad = not Input.get_connected_joypads().is_empty()
 	Input.joy_connection_changed.connect(_connection)
@@ -34,18 +32,17 @@ func _ready() -> void:
 	move_child(surface, $UI.get_index())
 	Input.emulate_mouse_from_touch = true
 	$UI.add_child(toolbar)
-	_button(toolbar, "Zoom", Vector2(52, 27), _activate.bind(1))
 	_button(toolbar, "Menü", Vector2(54, 27), _open_menu)
-	for i in 4:
-		var b := _button(panel, "", Vector2(212 if i == 2 else 256, 28), _activate.bind(i))
+	for i in 3:
+		var b := _button(panel, "", Vector2(212 if i == 1 else 256, 28), _activate.bind(i))
 		b.position = Vector2(12, 31 + 32*i)
 		choices.append(b)
-	_button(panel, "−", Vector2(36,28), _activate.bind(2,-1)).position = Vector2(12,95)
-	choices[2].position.x = 52
-	choices[2].custom_minimum_size.x = 176
-	_button(panel, "+", Vector2(36,28), _activate.bind(2,1)).position = Vector2(232,95)
+	_button(panel, "−", Vector2(36,28), _activate.bind(1,-1)).position = Vector2(12,63)
+	choices[1].position.x = 52
+	choices[1].custom_minimum_size.x = 176
+	_button(panel, "+", Vector2(36,28), _activate.bind(1,1)).position = Vector2(232,63)
 	panel.color = Color("201e32f7")
-	panel.size = Vector2(280, 164)
+	panel.size = Vector2(280, 132)
 	$UI.add_child(panel)
 	panel.add_child(label)
 	label.position = Vector2(16, 10)
@@ -83,8 +80,7 @@ func _layout() -> void:
 	var reference := sqrt(window.x * window.y / (320.0 * 200.0))
 	var bounds: Vector2 = world.get_node("Clearing").BOUNDS
 	var minimum := ceilf(maxf(window.x / bounds.x, window.y / bounds.y))
-	var wide := maxf(minimum, roundf(reference))
-	var factor := maxf(wide + 1, roundf(reference * 4 / 3)) if close_view else wide
+	var factor := maxf(minimum, roundf(reference))
 	# Even dimensions keep the camera center on an integer world pixel.
 	var base := (window / (2 * factor)).ceil() * 2
 	world.size = Vector2i(base)
@@ -97,15 +93,15 @@ func _layout() -> void:
 	_follow()
 
 func _layout_ui(window: Vector2, reference: float) -> void:
-	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 188))
+	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 156))
 	# Taller touch targets when portrait width limits the panel scale.
-	var extra := clampf(floorf((window.y / ui_scale - 188) / 4), 0, 16)
-	panel.size.y = 164 + 4 * extra
+	var extra := clampf(floorf((window.y / ui_scale - 156) / 3), 0, 16)
+	panel.size.y = 132 + 3 * extra
 	for item in panel.get_children():
 		if item is Button:
 			var row := choices.find(item)
 			if row < 0:
-				row = 2
+				row = 1
 			item.position.y = 31 + (32 + extra) * row
 			item.custom_minimum_size.y = 28 + extra
 			item.size.y = 28 + extra
@@ -113,7 +109,7 @@ func _layout_ui(window: Vector2, reference: float) -> void:
 	panel.position = ((window - panel.size * ui_scale) / 2).floor()
 	var bar_scale := minf(maxf(1.65, reference), minf(window.x / 230, window.y / 170))
 	toolbar.scale = Vector2.ONE * bar_scale
-	toolbar.position = Vector2(window.x - 118 * bar_scale, 7 * bar_scale).floor()
+	toolbar.position = Vector2(window.x - 62 * bar_scale, 7 * bar_scale).floor()
 	hint.scale = Vector2.ONE * ui_scale
 	hint.position = Vector2((window.x - hint.get_minimum_size().x * ui_scale) / 2, window.y - 26 * ui_scale).floor()
 
@@ -153,9 +149,6 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_just_pressed("pause_game") or (menu and Input.is_action_just_pressed("sprint")):
 		menu = not menu
 		selected = 0
-	elif Input.is_action_just_pressed("zoom_game"):
-		close_view = not close_view
-		_layout()
 	elif Input.is_action_just_pressed("fullscreen"):
 		_fullscreen()
 	elif menu:
@@ -163,8 +156,8 @@ func _physics_process(_delta: float) -> void:
 		var step := int(Input.is_action_just_pressed("east")) - int(Input.is_action_just_pressed("west"))
 		var confirm := Input.is_action_just_pressed("accept_game")
 		if change:
-			selected = posmod(selected + change, 4)
-		elif confirm or (step and selected in [1,2]):
+			selected = posmod(selected + change, choices.size())
+		elif confirm or (step and selected == 1):
 			_activate(selected, step if step else 1)
 			return
 		else:
@@ -205,13 +198,10 @@ func _activate(index: int, step := 1) -> void:
 		0:
 			menu = false
 		1:
-			close_view = not close_view
-			_layout()
-		2:
 			deadzone = clampf(deadzone + step * 0.02, 0.1, 0.5)
 			for action in DIRECTIONS:
 				InputMap.action_set_deadzone(action, deadzone)
-		3:
+		2:
 			_fullscreen()
 	_refresh()
 
@@ -223,11 +213,11 @@ func _refresh() -> void:
 	world.get_node("Clearing").process_mode = PROCESS_MODE_DISABLED if menu else PROCESS_MODE_INHERIT
 	panel.visible = menu
 	hint.visible = not menu and hint_time > 0
-	hint.text = "Stick / Kreuz   ·   Y Zoom   ·   Start Menü" if pad else "Tippen oder klicken   ·   WASD"
+	hint.text = "Stick / Kreuz   ·   Start Menü" if pad else "Tippen oder klicken   ·   WASD"
 	hint.add_theme_color_override("font_outline_color", Color("171421"))
 	_layout()
 	toolbar.visible = not menu
 	label.text = "AMELIE     /     Waldlichtung     ·     0.1.1"
-	var rows := ["Weiter", "Ansicht   ·   %s" % ("Nah" if close_view else "Weit"), "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten"]
+	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten"]
 	for i in rows.size():
 		choices[i].text = ("›   " if i == selected else "") + rows[i]

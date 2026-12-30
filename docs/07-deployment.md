@@ -38,7 +38,7 @@ Die Einrichtung ist für Amelie bereits erledigt. Dieses Beispiel setzt Schreibz
    git push origin main
    ```
 4. Öffne [Amelie Web](https://github.com/shadowframe/amelie-godot/actions/workflows/pages.yml). Wähle den Lauf mit deiner Commit-Nachricht. Prüfe zuerst **build**, dann **deploy**.
-5. Öffne die Spieladresse aus dem Deployment. Prüfe im Browser Bewegung, Zoom und einen Klick hinter den Brunnen.
+5. Öffne die Spieladresse aus dem Deployment. Prüfe im Browser Bewegung, Menü und einen Klick hinter den Brunnen.
 
 Wenn du auf einem anderen Branch arbeitest, pushe diesen Branch und führe die Änderungen über einen Pull Request nach `main` zusammen. Erst die Aktualisierung von `main` startet den automatischen Lauf. Auch reine Dokumentationsänderungen auf `main` lösen ihn aus.
 

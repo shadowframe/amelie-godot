@@ -11,7 +11,7 @@ Starte mit F5 und prüfe jeweils nur eine Sache. Bei einem Fehler kannst du so m
 | W bis zum Brunnen halten | Die Füße stoppen vor dem Becken | [Feet](../scenes/main.tscn) und `_obstacle` |
 | Hinter den Brunnen klicken | Amelie läuft um ihn herum | [route](../scripts/clearing.gd) |
 | Auf dem Weg A drücken | Der Marker verschwindet | [path.clear()](../scripts/player.gd) |
-| Menü öffnen und zoomen | Die Welt pausiert, Text bleibt gleich groß | [\_layout und \_refresh](../scripts/main.gd) |
+| Menü öffnen und Fenster verkleinern | Die Welt pausiert, Menü bleibt sichtbar | [\_layout und \_refresh](../scripts/main.gd) |
 
 ## Was automatisieren die Tests?
 
@@ -25,7 +25,7 @@ assert(game.player.position.distance_to(target)<1, "Brunnen umgehen")
 
 `for` wiederholt den eingerückten Teil 200-mal. `await` wartet jeweils auf den nächsten Physikschritt. Danach prüft `assert`, ob die Figur weniger als einen Pixel vom Ziel entfernt ist. Scheitert die Prüfung, findest du den Text „Brunnen umgehen“ in der Ausgabe. Das kann auch passieren, wenn eine Änderung am Tempo die Reise länger als 200 Schritte macht.
 
-[layout.gd](../tests/layout.gd) prüft acht Fenstergrößen in beiden Zoomstufen. Der Test kontrolliert Bildschirmabdeckung, Menüposition, Skalierung und Zielkoordinaten nach einer Größenänderung.
+[layout.gd](../tests/layout.gd) prüft acht Fenstergrößen in beidie Vergrößerungstufen. Der Test kontrolliert Bildschirmabdeckung, Menüposition, Skalierung und Zielkoordinaten nach einer Größenänderung.
 
 ## Im Terminal ausführen
 

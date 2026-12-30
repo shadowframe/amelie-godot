@@ -16,9 +16,9 @@ Kämpfe, Quests und Spielstände sind geplant. Die aktuelle Version konzentriert
 2. Öffne [Godot 4.8](https://godotengine.org/download/archive/) in der Standardausgabe. Wähle im Projektmanager **Importieren** und öffne [project.godot](project.godot).
 3. Warte den ersten Import ab. Starte das Spiel mit **F5** und beende den Test mit **F8**. Die Häuser entstehen erst beim Start durch Code.
 
-## Bildschirm und Zoom
+## Bildschirmgröße
 
-Die Spielwelt füllt das Browserfenster auch im Hochformat. Beim Drehen ändert sich der sichtbare Kartenausschnitt. Mit **Zoom** wechselst du zwischen Übersicht und Nahansicht. Die Bedienelemente behalten dabei ihre Größe. [So funktioniert die Skalierung](docs/05-kamera.md)
+Die Spielwelt füllt das Browserfenster auch im Hochformat. Beim Drehen ändert sich der sichtbare Kartenausschnitt. [So funktioniert die Skalierung](docs/05-kamera.md)
 
 ## Steuerung
 
@@ -26,13 +26,12 @@ Die Spielwelt füllt das Browserfenster auch im Hochformat. Beim Drehen ändert 
 | --- | --- | --- | --- |
 | Gehen | WASD oder Pfeile | Linker Stick oder Steuerkreuz | Ziel anklicken oder antippen |
 | Rennen | Umschalt halten | B halten | Doppelklick mit der Maus |
-| Zoom | Z | Y | Zoom |
 | Pause | Esc oder P | Start | Menü |
 | Auswählen | Pfeile und E oder Eingabe | Steuerkreuz und A | Schaltfläche auswählen |
 | Fortsetzen | Esc | B | Weiter |
 | Vollbild | F11 | Back / Select | Menü → Vollbild umschalten |
 
-Im Browser zuerst ins Spiel klicken. Bei einer deutschen Tastatur kann die physische Z-Taste des US-Layouts mit Y beschriftet sein. Die Schaltfläche **Zoom** funktioniert unabhängig vom Layout.
+Im Browser zuerst ins Spiel klicken.
 
 ## Selbst etwas ändern
 

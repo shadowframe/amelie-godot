@@ -42,10 +42,10 @@ func _test_game() -> void:
 	await _frames(8)
 	assert(game.menu and origin == hero.position, "Pause")
 	var button := InputEventJoypadButton.new()
-	button.button_index = JOY_BUTTON_Y
+	button.button_index = JOY_BUTTON_A
 	button.pressed = true
 	Input.parse_input_event(button)
 	await _frames(3)
-	assert(game.world.size == Vector2i(240,150), "Zoom")
-	print("PASS: Bewegung, Kollision, Stick, Totzone, Pause, Zoom")
+	assert(not game.menu and game.world.size == Vector2i(320,200), "Weiter")
+	print("PASS: Bewegung, Kollision, Stick, Totzone, Pause, Weiter")
 	quit()

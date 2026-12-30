@@ -2,9 +2,9 @@
 
 **Ziel** ist ein in fünf bis zehn Minuten spielbares Abenteuer. Amelie erkundet ein Walddorf in Echtzeit. Berührt sie einen sichtbaren Gegner, wechselt das Spiel in einen seitlichen, rundenbasierten Kampf ohne Zeitdruck. Die gesamte Runde soll auf dem Legion Go S ohne Maus oder Tastatur spielbar sein.
 
-**Stand 0.1.1** Die Waldlichtung ist begehbar. Bewegung, Kollision am Brunnen, Pause, Stick-Totzone und Zoom wurden mit simulierten Eingaben in Godot geprüft. Im Webexport wurden Bewegung, Zoom und Mausbedienung geprüft. Simulierte Touch-Eingaben testen Wegfindung, Zoom und Pause. Der Test mit echtem Controller und auf dem Legion Go S steht aus. Die Kampfwerte sind Vorschläge.
+**Stand 0.1.1** Die Waldlichtung ist begehbar. Bewegung, Kollision am Brunnen, Pause und Stick-Totzone wurden mit simulierten Eingaben in Godot geprüft. Im Webexport wurden Bewegung und Mausbedienung geprüft. Simulierte Touch-Eingaben testen Wegfindung und Pause. Der Test mit echtem Controller und auf dem Legion Go S steht aus. Die Kampfwerte sind Vorschläge.
 
-**Start** In Godot 4.8 mit F5 starten. Shift oder B zum Rennen, Z oder Y zum Zoomen, Esc oder Start für das Menü. Im Menü mit E oder A bestätigen. Ein Klick oder Tipp setzt ein Laufziel, ein Doppelklick lässt Amelie rennen. Zoom und Menü sind auch per Schaltfläche erreichbar. Für den Webexport die 4.8-Exportvorlagen installieren, den Ordner `build/web` anlegen und das Preset Web verwenden. Lokal mit `python3 -m http.server 8173 --bind 127.0.0.1 --directory build/web` starten.
+**Start** In Godot 4.8 mit F5 starten. Shift oder B zum Rennen, Esc oder Start für das Menü. Im Menü mit E oder A bestätigen. Ein Klick oder Tipp setzt ein Laufziel, ein Doppelklick lässt Amelie rennen. Das Menü ist auch per Schaltfläche erreichbar. Für den Webexport die 4.8-Exportvorlagen installieren, den Ordner `build/web` anlegen und das Preset Web verwenden. Lokal mit `python3 -m http.server 8173 --bind 127.0.0.1 --directory build/web` starten.
 
 ## Der verlorene Torschlüssel
 
@@ -18,8 +18,8 @@
 ### 1 · Zuerst Bewegung und Lesbarkeit auf dem Handheld testen
 
 - [x] Die bisherige Vorschau auf eine begehbare Lichtung mit Haus und Kameragrenzen erweitern. Guinevere vorläufig als Amelie einsetzen. CharacterBody2D mit Fußkollision, AnimatedSprite2D und Camera2D verwenden.
-- [x] Von 320×192 auf 320×200 wechseln. Bei 1920×1200 ergibt das exakt 6× und 96 Displaypixel pro Kachel. Als größere Ansicht 240×150 bei 8× testen, also 128 Displaypixel pro Kachel. Für den Vergleich dieselbe Szene und denselben Beispieldialog verwenden.
-- [x] Die Welt füllt die verfügbare Fläche in Hoch- und Querformat. Der sichtbare Ausschnitt passt sich an, die Weltpixel bleiben quadratisch. Menü und Schaltflächen skalieren unabhängig vom Zoom.
+- [x] Von 320×192 auf 320×200 wechseln. Bei 1920×1200 ergibt das exakt 6× und 96 Displaypixel pro Kachel. Die weite Ansicht bleibt fest eingestellt.
+- [x] Die Welt füllt die verfügbare Fläche in Hoch- und Querformat. Der sichtbare Ausschnitt passt sich an, die Weltpixel bleiben quadratisch. Menü und Schaltflächen skalieren unabhängig von der Spielwelt.
 - [x] Nearest-Filter beibehalten, Bewegungswerte mit Nachkommastellen berechnen und die sichtbare Kamera auf ganze Weltpixel setzen. Bei vertikaler Bewegung zunächst die letzte Seitenansicht beibehalten.
 - [ ] Acht Richtungen, analoge Geschwindigkeit, einstellbare Stick-Totzone und gleiche Höchstgeschwindigkeit auf diagonalen und geraden Wegen umsetzen.
 
@@ -31,7 +31,6 @@
 | Interagieren und bestätigen | E oder Enter | A |
 | Zurück | Esc | B |
 | Pause und Optionen | Esc in der Welt | Menü / Start |
-| Zoom | In den Optionen | In den Optionen |
 
 Die Aktionen in Godots InputMap bündeln. Beim Wechsel des Eingabegeräts die Tastensymbole aktualisieren. Beim Öffnen eines Menüs den ersten sinnvollen Eintrag fokussieren und die Bewegung sperren. Ein gehaltener Knopf darf keine zweite Aktion auslösen.
 
@@ -63,7 +62,7 @@ Die Aktionen in Godots InputMap bündeln. Beim Wechsel des Eingabegeräts die Ta
 ### 4 · Plattformen prüfen
 
 - [ ] Bereits nach Schritt 1 einen Web-Testexport mit GDScript, Compatibility-Renderer und ohne Threads erstellen. Nach Schritt 3 den vollständigen Durchlauf wiederholen. Die native Version hat Vorrang.
-- [ ] Legion Go S im Vollbild bei 1920×1200 mit beiden Zoomstufen testen. Ziel sind stabile 60 Bilder pro Sekunde. Eingabewechsel, Controller-Trennung, Pause und Wiederaufnahme prüfen.
+- [ ] Legion Go S im Vollbild bei 1920×1200 testen. Ziel sind stabile 60 Bilder pro Sekunde. Eingabewechsel, Controller-Trennung, Pause und Wiederaufnahme prüfen.
 - [ ] Im Browser über HTTPS Tastatur, Gamepad nach erstem Tastendruck, Vollbild, Fensterwechsel und Laden nach Seitenneustart prüfen. Bei nicht verfügbarem persistentem Speicher sichtbar warnen.
 
 **Freigabe für 0.1**, sobald ein kompletter Durchlauf nur mit Joypad und ein zweiter nur mit Tastatur funktionieren. Browser-Ergebnisse und echte Gerätetests getrennt dokumentieren.

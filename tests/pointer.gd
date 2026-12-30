@@ -26,10 +26,8 @@ func _test() -> void:
 		await physics_frame
 	assert(game.player.position.distance_to(target)<1, "Brunnen umgehen")
 	await _tap(game.toolbar.get_child(0).get_global_rect().get_center())
-	assert(game.close_view, "Zoom")
-	await _tap(game.toolbar.get_child(1).get_global_rect().get_center())
 	assert(game.menu, "Menü")
 	await _tap(game.choices[0].get_global_rect().get_center())
 	assert(not game.menu, "Weiter")
-	print("PASS: Touch, Brunnen, Zoom, Menü")
+	print("PASS: Touch, Brunnen, Menü")
 	quit()
