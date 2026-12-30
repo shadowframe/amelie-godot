@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+
+# Godot 3
+.import/
+.mono/
+data_*/
+
+# Generated translations and Android builds
+*.translation
+/android/build/
+
+# macOS
+.DS_Store
