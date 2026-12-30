@@ -27,6 +27,10 @@ var selection_items := VBoxContainer.new()
 var character_index := 0
 var animation_names: Array[String] = []
 var list_open := false
+var list_characters := false
+var list_index := 0
+var test_focus := 0
+var suppress_menu_input := false
 var help_page := -1
 var guide := ColorRect.new()
 var guide_title := Label.new()
@@ -192,8 +196,15 @@ func _input(event: InputEvent) -> void:
 		pad = false
 	if was_pad != pad:
 		_refresh()
+	if menu and character_test and event.is_pressed() and not event.is_echo():
+		_character_input(event)
 
 func _physics_process(_delta: float) -> void:
+	if suppress_menu_input:
+		suppress_menu_input = false
+		return
+	if menu and character_test:
+		return
 	if Input.is_action_just_pressed("pause_game"):
 		help_page = -1
 		character_test = false
@@ -275,6 +286,7 @@ func _activate(index: int, step := 1) -> void:
 			help_page = 1 if pad else 0
 		4:
 			character_test = true
+			test_focus = 0
 			character_select.grab_focus()
 	_refresh()
 
@@ -456,6 +468,9 @@ func _test_animation_selected(index: int) -> void:
 	preview.play(name)
 
 func _open_selection(characters: bool) -> void:
+	list_characters = characters
+	list_index = character_index if characters else animation_names.find(preview.animation)
+	list_index = maxi(0, list_index)
 	for child in selection_items.get_children():
 		selection_items.remove_child(child)
 		child.queue_free()
@@ -477,7 +492,7 @@ func _open_selection(characters: bool) -> void:
 	selection_list.visible = true
 	list_open = true
 	if selection_items.get_child_count():
-		selection_items.get_child(0).grab_focus()
+		_focus_list_entry()
 
 func _choose_selection(characters: bool, index: int) -> void:
 	if characters:
@@ -485,9 +500,54 @@ func _choose_selection(characters: bool, index: int) -> void:
 	else:
 		_test_animation_selected(index)
 	_close_selection()
-	(character_select if characters else animation_select).grab_focus()
+	test_focus = 0 if characters else 1
+	_focus_test_control()
 
 func _close_selection() -> void:
 	selection_list.visible = false
 	selection_background.visible = false
 	list_open = false
+	_focus_test_control()
+
+func _focus_test_control() -> void:
+	var controls: Array[Control] = [character_select, animation_select, test_back]
+	controls[test_focus].grab_focus()
+
+func _focus_list_entry() -> void:
+	var entry := selection_items.get_child(list_index) as Control
+	entry.grab_focus()
+	selection_list.ensure_control_visible.call_deferred(entry)
+
+func _character_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause_game"):
+		_close_selection()
+		character_test = false
+		menu = false
+		_refresh()
+	elif event.is_action_pressed("back_game"):
+		_back()
+	elif event.is_action_pressed("fullscreen"):
+		_fullscreen()
+	elif list_open:
+		if event.is_action_pressed("south") or event.is_action_pressed("north"):
+			var step := 1 if event.is_action_pressed("south") else -1
+			list_index = posmod(list_index + step, selection_items.get_child_count())
+			_focus_list_entry()
+		elif event.is_action_pressed("accept_game"):
+			_choose_selection(list_characters, list_index)
+		else:
+			return
+	else:
+		if event.is_action_pressed("south") or event.is_action_pressed("north"):
+			var step := 1 if event.is_action_pressed("south") else -1
+			test_focus = posmod(test_focus + step, 3)
+			_focus_test_control()
+		elif event.is_action_pressed("accept_game"):
+			if test_focus == 2:
+				_back()
+			else:
+				_open_selection(test_focus == 0)
+		else:
+			return
+	suppress_menu_input = true
+	get_viewport().set_input_as_handled()
