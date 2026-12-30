@@ -14,6 +14,7 @@ func _key(code: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 
 func _test_game() -> void:
+	root.size = Vector2i(960,600)
 	var game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
 	await _frames(3)

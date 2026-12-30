@@ -34,7 +34,6 @@ func _ready() -> void:
 	move_child(surface, $UI.get_index())
 	Input.emulate_mouse_from_touch = true
 	$UI.add_child(toolbar)
-	toolbar.position = Vector2(206, 4)
 	_button(toolbar, "Zoom", Vector2(52, 27), _activate.bind(1))
 	_button(toolbar, "Menü", Vector2(54, 27), _open_menu)
 	for i in 4:
@@ -78,23 +77,50 @@ func _bind(action: String, keys: Array, button: int, axis := 0) -> void:
 
 func _layout() -> void:
 	var window := get_viewport().get_visible_rect().size
-	var base := Vector2(240,150) if close_view else Vector2(320,200)
-	var factor := maxf(1, floorf(minf(window.x/base.x, window.y/base.y)))
+	# Keep roughly the same amount of world visible in either orientation.
+	if window.x <= 0 or window.y <= 0:
+		return
+	var reference := sqrt(window.x * window.y / (320.0 * 200.0))
+	var bounds: Vector2 = world.get_node("Clearing").BOUNDS
+	var minimum := ceilf(maxf(window.x / bounds.x, window.y / bounds.y))
+	var wide := maxf(minimum, roundf(reference))
+	var factor := maxf(wide + 1, roundf(reference * 4 / 3)) if close_view else wide
+	# Even dimensions keep the camera center on an integer world pixel.
+	var base := (window / (2 * factor)).ceil() * 2
 	world.size = Vector2i(base)
 	$Screen.size = base
 	$Screen.scale = Vector2.ONE * factor
 	$Screen.position = ((window - base * factor) / 2).floor()
 	surface.position = $Screen.position
 	surface.size = base * factor
-	var ui_scale := maxf(1, floorf(minf(window.x/320, window.y/200)))
-	$UI.scale = Vector2.ONE * ui_scale
-	$UI.position = ((window - Vector2(320,200) * ui_scale) / 2).floor()
-	panel.position = Vector2(20,18)
+	_layout_ui(window, reference)
 	_follow()
+
+func _layout_ui(window: Vector2, reference: float) -> void:
+	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 188))
+	# Taller touch targets when portrait width limits the panel scale.
+	var extra := clampf(floorf((window.y / ui_scale - 188) / 4), 0, 16)
+	panel.size.y = 164 + 4 * extra
+	for item in panel.get_children():
+		if item is Button:
+			var row := choices.find(item)
+			if row < 0:
+				row = 2
+			item.position.y = 31 + (32 + extra) * row
+			item.custom_minimum_size.y = 28 + extra
+			item.size.y = 28 + extra
+	panel.scale = Vector2.ONE * ui_scale
+	panel.position = ((window - panel.size * ui_scale) / 2).floor()
+	var bar_scale := minf(maxf(1.65, reference), minf(window.x / 230, window.y / 170))
+	toolbar.scale = Vector2.ONE * bar_scale
+	toolbar.position = Vector2(window.x - 118 * bar_scale, 7 * bar_scale).floor()
+	hint.scale = Vector2.ONE * ui_scale
+	hint.position = Vector2((window.x - hint.get_minimum_size().x * ui_scale) / 2, window.y - 26 * ui_scale).floor()
 
 func _follow() -> void:
 	var half := Vector2(world.size) / 2
-	camera.position = (player.position.round() - Vector2(0, 34)).clamp(half, world.get_node("Clearing").BOUNDS - half)
+	var offset := Vector2(0, minf(34, floorf(half.y * 0.45)))
+	camera.position = (player.position.round() - offset).clamp(half, world.get_node("Clearing").BOUNDS - half)
 	camera.force_update_scroll()
 
 func _process(delta: float) -> void:
@@ -199,7 +225,7 @@ func _refresh() -> void:
 	hint.visible = not menu and hint_time > 0
 	hint.text = "Stick / Kreuz   ·   Y Zoom   ·   Start Menü" if pad else "Tippen oder klicken   ·   WASD"
 	hint.add_theme_color_override("font_outline_color", Color("171421"))
-	hint.position = Vector2(floorf((320 - hint.get_minimum_size().x)/2), 176)
+	_layout()
 	toolbar.visible = not menu
 	label.text = "AMELIE     /     Waldlichtung     ·     0.1.1"
 	var rows := ["Weiter", "Ansicht   ·   %s" % ("Nah" if close_view else "Weit"), "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten"]

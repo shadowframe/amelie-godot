@@ -19,7 +19,7 @@
 
 - [x] Die bisherige Vorschau auf eine begehbare Lichtung mit Haus und Kameragrenzen erweitern. Guinevere vorläufig als Amelie einsetzen. CharacterBody2D mit Fußkollision, AnimatedSprite2D und Camera2D verwenden.
 - [x] Von 320×192 auf 320×200 wechseln. Bei 1920×1200 ergibt das exakt 6× und 96 Displaypixel pro Kachel. Als größere Ansicht 240×150 bei 8× testen, also 128 Displaypixel pro Kachel. Für den Vergleich dieselbe Szene und denselben Beispieldialog verwenden.
-- [x] Nur den Weltausschnitt umschalten. Dialoge und Menüs auf einer eigenen 320×200-Oberfläche halten. Bei anderen Fenstergrößen die größte passende ganzzahlige Skalierung mit zentrierten Rändern verwenden.
+- [x] Die Welt füllt die verfügbare Fläche in Hoch- und Querformat. Der sichtbare Ausschnitt passt sich an, die Weltpixel bleiben quadratisch. Menü und Schaltflächen skalieren unabhängig vom Zoom.
 - [x] Nearest-Filter beibehalten, Bewegungswerte mit Nachkommastellen berechnen und die sichtbare Kamera auf ganze Weltpixel setzen. Bei vertikaler Bewegung zunächst die letzte Seitenansicht beibehalten.
 - [ ] Acht Richtungen, analoge Geschwindigkeit, einstellbare Stick-Totzone und gleiche Höchstgeschwindigkeit auf diagonalen und geraden Wegen umsetzen.
 
