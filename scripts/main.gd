@@ -14,6 +14,17 @@ var hint := Label.new()
 var surface := Control.new()
 var toolbar := HBoxContainer.new()
 var choices: Array[Button] = []
+var help_page := -1
+var guide := ColorRect.new()
+var guide_title := Label.new()
+var guide_values: Array[Label] = []
+const DEVICES := ["Tastatur", "Joypad", "Maus & Touch"]
+const ACTIONS := ["Gehen", "Rennen", "Menü", "Auswahl", "Bestätigen", "Zurück", "Totzone", "Vollbild"]
+const INPUTS := [
+	["WASD / Pfeile", "Umschalt halten", "M", "W / S oder ↑ / ↓", "E / Eingabe", "Esc", "A / D oder ← / →", "F11"],
+	["Linker Stick / Steuerkreuz", "B halten", "Start", "Stick / Kreuz ↑ ↓", "A", "B", "Stick / Kreuz ← →", "Back / Select"],
+	["Ziel anklicken / antippen", "Doppelklick", "Menü", "Eintrag berühren", "Klick / Tipp", "Zurück / Weiter", "− / +", "Vollbild umschalten"]
+]
 var hint_time := 6.0
 
 func _ready() -> void:
@@ -22,7 +33,8 @@ func _ready() -> void:
 	_bind("north", [KEY_W, KEY_UP], JOY_BUTTON_DPAD_UP, -2)
 	_bind("south", [KEY_S, KEY_DOWN], JOY_BUTTON_DPAD_DOWN, 2)
 	_bind("sprint", [KEY_SHIFT], JOY_BUTTON_B)
-	_bind("pause_game", [KEY_ESCAPE, KEY_P], JOY_BUTTON_START)
+	_bind("pause_game", [KEY_M], JOY_BUTTON_START)
+	_bind("back_game", [KEY_ESCAPE], JOY_BUTTON_B)
 	_bind("accept_game", [KEY_ENTER, KEY_E], JOY_BUTTON_A)
 	_bind("fullscreen", [KEY_F11], JOY_BUTTON_BACK)
 	pad = not Input.get_connected_joypads().is_empty()
@@ -32,8 +44,18 @@ func _ready() -> void:
 	move_child(surface, $UI.get_index())
 	Input.emulate_mouse_from_touch = true
 	$UI.add_child(toolbar)
-	_button(toolbar, "Menü", Vector2(54, 27), _open_menu)
-	for i in 3:
+	var toggle := _button(toolbar, "", Vector2(54, 27), _open_menu)
+	toggle.tooltip_text = "Menü (M)"
+	var caption := RichTextLabel.new()
+	caption.bbcode_enabled = true
+	caption.text = "[center][color=#ff754b][b]M[/b][/color]enü[/center]"
+	caption.add_theme_font_size_override("normal_font_size", 13)
+	caption.add_theme_font_size_override("bold_font_size", 13)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.position = Vector2(0, 4)
+	caption.size = Vector2(54, 22)
+	toggle.add_child(caption)
+	for i in 4:
 		var b := _button(panel, "", Vector2(212 if i == 1 else 256, 28), _activate.bind(i))
 		b.position = Vector2(12, 31 + 32*i)
 		choices.append(b)
@@ -42,10 +64,11 @@ func _ready() -> void:
 	choices[1].custom_minimum_size.x = 176
 	_button(panel, "+", Vector2(36,28), _activate.bind(1,1)).position = Vector2(232,63)
 	panel.color = Color("201e32f7")
-	panel.size = Vector2(280, 132)
+	panel.size = Vector2(280, 164)
 	$UI.add_child(panel)
 	panel.add_child(label)
 	label.position = Vector2(16, 10)
+	_build_guide()
 	$UI.add_child(hint)
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for item in [label, hint]:
@@ -93,10 +116,10 @@ func _layout() -> void:
 	_follow()
 
 func _layout_ui(window: Vector2, reference: float) -> void:
-	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 156))
+	var ui_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 188))
 	# Taller touch targets when portrait width limits the panel scale.
-	var extra := clampf(floorf((window.y / ui_scale - 156) / 3), 0, 16)
-	panel.size.y = 132 + 3 * extra
+	var extra := clampf(floorf((window.y / ui_scale - 188) / 4), 0, 16)
+	panel.size.y = 164 + 4 * extra
 	for item in panel.get_children():
 		if item is Button:
 			var row := choices.find(item)
@@ -107,6 +130,9 @@ func _layout_ui(window: Vector2, reference: float) -> void:
 			item.size.y = 28 + extra
 	panel.scale = Vector2.ONE * ui_scale
 	panel.position = ((window - panel.size * ui_scale) / 2).floor()
+	var guide_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 236))
+	guide.scale = Vector2.ONE * guide_scale
+	guide.position = ((window - guide.size * guide_scale) / 2).floor()
 	var bar_scale := minf(maxf(1.65, reference), minf(window.x / 230, window.y / 170))
 	toolbar.scale = Vector2.ONE * bar_scale
 	toolbar.position = Vector2(window.x - 62 * bar_scale, 7 * bar_scale).floor()
@@ -146,15 +172,25 @@ func _input(event: InputEvent) -> void:
 		_refresh()
 
 func _physics_process(_delta: float) -> void:
-	if Input.is_action_just_pressed("pause_game") or (menu and Input.is_action_just_pressed("sprint")):
+	if Input.is_action_just_pressed("pause_game"):
+		help_page = -1
 		menu = not menu
 		selected = 0
+	elif menu and Input.is_action_just_pressed("back_game"):
+		_back()
+		return
 	elif Input.is_action_just_pressed("fullscreen"):
 		_fullscreen()
 	elif menu:
 		var change := int(Input.is_action_just_pressed("south")) - int(Input.is_action_just_pressed("north"))
 		var step := int(Input.is_action_just_pressed("east")) - int(Input.is_action_just_pressed("west"))
 		var confirm := Input.is_action_just_pressed("accept_game")
+		if help_page >= 0:
+			if confirm:
+				_back()
+			elif step or change:
+				_page(step if step else change)
+			return
 		if change:
 			selected = posmod(selected + change, choices.size())
 		elif confirm or (step and selected == 1):
@@ -175,6 +211,13 @@ func _button(parent: Control, title: String, extent: Vector2, callback: Callable
 	button.add_theme_font_size_override("font_size", 12)
 	button.add_theme_color_override("font_color", Color("fff3cb"))
 	button.pressed.connect(callback)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("353249")
+	style.set_corner_radius_all(3)
+	for state in ["normal", "hover", "pressed"]:
+		button.add_theme_stylebox_override(state, style)
+	if parent == panel:
+		button.gui_input.connect(_hover.bind(button))
 	parent.add_child(button)
 	return button
 
@@ -203,6 +246,8 @@ func _activate(index: int, step := 1) -> void:
 				InputMap.action_set_deadzone(action, deadzone)
 		2:
 			_fullscreen()
+		3:
+			help_page = 1 if pad else 0
 	_refresh()
 
 func _fullscreen() -> void:
@@ -211,13 +256,75 @@ func _fullscreen() -> void:
 
 func _refresh() -> void:
 	world.get_node("Clearing").process_mode = PROCESS_MODE_DISABLED if menu else PROCESS_MODE_INHERIT
-	panel.visible = menu
+	panel.visible = menu and help_page < 0
+	guide.visible = menu and help_page >= 0
+	if guide.visible:
+		guide_title.text = DEVICES[help_page] + "   " + str(help_page + 1) + "/3"
+		for i in ACTIONS.size():
+			guide_values[i].text = INPUTS[help_page][i]
 	hint.visible = not menu and hint_time > 0
 	hint.text = "Stick / Kreuz   ·   Start Menü" if pad else "Tippen oder klicken   ·   WASD"
 	hint.add_theme_color_override("font_outline_color", Color("171421"))
 	_layout()
 	toolbar.visible = not menu
 	label.text = "AMELIE     /     Waldlichtung     ·     0.1.1"
-	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten"]
+	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten", "Steuerung"]
 	for i in rows.size():
-		choices[i].text = ("›   " if i == selected else "") + rows[i]
+		choices[i].text = ("▶  " if i == selected else "") + rows[i]
+	for item in panel.get_children():
+		if item is Button:
+			_highlight(item, choices[selected] == item or (selected == 1 and not choices.has(item)))
+
+func _highlight(button: Button, active: bool) -> void:
+	var style := button.get_theme_stylebox("normal") as StyleBoxFlat
+	style.bg_color = Color("ff8659") if active else Color("353249")
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		button.add_theme_color_override(state, Color("21192b") if active else Color("fff3cb"))
+
+func _hover(event: InputEvent, button: Button) -> void:
+	if event is InputEventMouseMotion and event.relative != Vector2.ZERO:
+		var row := choices.find(button)
+		if row < 0:
+			row = 1
+		if selected != row:
+			selected = row
+			_refresh()
+
+func _page(step: int) -> void:
+	help_page = posmod(help_page + step, DEVICES.size())
+	_refresh()
+
+func _back() -> void:
+	if help_page >= 0:
+		help_page = -1
+	else:
+		menu = false
+	_refresh()
+
+func _build_guide() -> void:
+	guide.color = Color("201e32fc")
+	guide.size = Vector2(280, 220)
+	$UI.add_child(guide)
+	guide_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guide_title.position = Vector2(42, 12)
+	guide_title.size = Vector2(196, 20)
+	guide_title.add_theme_font_size_override("font_size", 13)
+	guide_title.add_theme_color_override("font_color", Color("ff8659"))
+	guide.add_child(guide_title)
+	_button(guide, "←", Vector2(34,28), _page.bind(-1)).position = Vector2(8,7)
+	_button(guide, "→", Vector2(34,28), _page.bind(1)).position = Vector2(238,7)
+	for i in ACTIONS.size():
+		var action := Label.new()
+		action.text = ACTIONS[i]
+		action.position = Vector2(14, 40 + i * 18)
+		action.add_theme_font_size_override("font_size", 11)
+		action.add_theme_color_override("font_color", Color("fdb98d"))
+		guide.add_child(action)
+		var value := Label.new()
+		value.position = Vector2(101, action.position.y)
+		value.add_theme_font_size_override("font_size", 11)
+		guide.add_child(value)
+		guide_values.append(value)
+	var back := _button(guide, "Zurück", Vector2(264, 28), _back)
+	back.position = Vector2(8, 185)
+	_highlight(back, true)

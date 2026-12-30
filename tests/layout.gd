@@ -15,6 +15,7 @@ func _test() -> void:
 		assert(game.surface.get_global_rect().encloses(window), "Bildschirm ausfüllen")
 		assert(window.encloses(game.toolbar.get_global_rect()), "Werkzeugleiste")
 		assert(window.encloses(game.panel.get_global_rect()), "Pausenmenü")
+		assert(window.encloses(game.guide.get_global_rect()), "Steuerung")
 		var screen = game.get_node("Screen")
 		assert(screen.scale.x == screen.scale.y and screen.scale == screen.scale.floor())
 		assert(Vector2(game.world.size) == Vector2(game.world.size).min(game.world.get_node("Clearing").BOUNDS))

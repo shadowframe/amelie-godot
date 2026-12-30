@@ -27,6 +27,14 @@ func _test() -> void:
 	assert(game.player.position.distance_to(target)<1, "Brunnen umgehen")
 	await _tap(game.toolbar.get_child(0).get_global_rect().get_center())
 	assert(game.menu, "Menü")
+	await _tap(game.choices[3].get_global_rect().get_center())
+	assert(game.guide.visible, "Steuerung")
+	for child in game.guide.get_children():
+		if child is Button and child.text == "→":
+			await _tap(child.get_global_rect().get_center())
+	assert(game.help_page == 1, "Nächste Seite")
+	await _tap(game.guide.get_child(-1).get_global_rect().get_center())
+	assert(game.panel.visible, "Zurück")
 	await _tap(game.choices[0].get_global_rect().get_center())
 	assert(not game.menu, "Weiter")
 	print("PASS: Touch, Brunnen, Menü")

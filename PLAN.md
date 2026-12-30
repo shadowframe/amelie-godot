@@ -4,7 +4,7 @@
 
 **Stand 0.1.1** Die Waldlichtung ist begehbar. Bewegung, Kollision am Brunnen, Pause und Stick-Totzone wurden mit simulierten Eingaben in Godot geprüft. Im Webexport wurden Bewegung und Mausbedienung geprüft. Simulierte Touch-Eingaben testen Wegfindung und Pause. Der Test mit echtem Controller und auf dem Legion Go S steht aus. Die Kampfwerte sind Vorschläge.
 
-**Start** In Godot 4.8 mit F5 starten. Shift oder B zum Rennen, Esc oder Start für das Menü. Im Menü mit E oder A bestätigen. Ein Klick oder Tipp setzt ein Laufziel, ein Doppelklick lässt Amelie rennen. Das Menü ist auch per Schaltfläche erreichbar. Für den Webexport die 4.8-Exportvorlagen installieren, den Ordner `build/web` anlegen und das Preset Web verwenden. Lokal mit `python3 -m http.server 8173 --bind 127.0.0.1 --directory build/web` starten.
+**Start** In Godot 4.8 mit F5 starten. Shift oder B zum Rennen, M oder Start für das Menü. Im Menü mit E oder A bestätigen. Ein Klick oder Tipp setzt ein Laufziel, ein Doppelklick lässt Amelie rennen. Das Menü ist auch per Schaltfläche erreichbar. Für den Webexport die 4.8-Exportvorlagen installieren, den Ordner `build/web` anlegen und das Preset Web verwenden. Lokal mit `python3 -m http.server 8173 --bind 127.0.0.1 --directory build/web` starten.
 
 ## Der verlorene Torschlüssel
 
@@ -30,7 +30,7 @@
 | Gehen und Menüauswahl | WASD oder Pfeiltasten | Linker Stick oder Steuerkreuz |
 | Interagieren und bestätigen | E oder Enter | A |
 | Zurück | Esc | B |
-| Pause und Optionen | Esc in der Welt | Menü / Start |
+| Pause und Optionen | M | Menü / Start |
 
 Die Aktionen in Godots InputMap bündeln. Beim Wechsel des Eingabegeräts die Tastensymbole aktualisieren. Beim Öffnen eines Menüs den ersten sinnvollen Eintrag fokussieren und die Bewegung sperren. Ein gehaltener Knopf darf keine zweite Aktion auslösen.
 

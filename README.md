@@ -26,12 +26,14 @@ Die Spielwelt füllt das Browserfenster auch im Hochformat. Beim Drehen ändert 
 | --- | --- | --- | --- |
 | Gehen | WASD oder Pfeile | Linker Stick oder Steuerkreuz | Ziel anklicken oder antippen |
 | Rennen | Umschalt halten | B halten | Doppelklick mit der Maus |
-| Pause | Esc oder P | Start | Menü |
+| Pause | M | Start | Menü |
 | Auswählen | Pfeile und E oder Eingabe | Steuerkreuz und A | Schaltfläche auswählen |
 | Fortsetzen | Esc | B | Weiter |
 | Vollbild | F11 | Back / Select | Menü → Vollbild umschalten |
 
-Im Browser zuerst ins Spiel klicken.
+Im Browser zuerst ins Spiel klicken. Das orange-rote **M** in **Menü** zeigt die Taste zum Öffnen und Schließen. Die orange markierte Zeile mit Pfeil ist aktiv.
+
+Unter **Menü → Steuerung** wechselst du mit den Richtungstasten, dem Stick oder den Pfeilschaltflächen zwischen Tastatur, Joypad sowie Maus und Touch. Esc oder B führt zurück zur Auswahl.
 
 ## Selbst etwas ändern
 

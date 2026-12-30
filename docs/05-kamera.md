@@ -42,7 +42,13 @@ World zeichnet die Spielwelt in eine eigene Bildfläche, den **SubViewport**. UI
 
 - `_open_menu` setzt `menu` auf wahr und wählt den ersten Eintrag.
 - `_refresh` deaktiviert die Verarbeitung in Clearing und seinen Kindern. Dadurch pausieren Bewegung und Umgebungsanimationen. Der übergeordnete Knoten Amelie verarbeitet weiterhin die Menüeingaben.
-- `_activate` ordnet den Nummern 0 bis 2 die Aktionen Weiter, Totzone und Vollbild zu. Maus und Joypad rufen dieselbe Funktion auf.
+- `_activate` ordnet den Nummern 0 bis 3 die Aktionen Weiter, Totzone, Vollbild und Steuerung zu. Maus und Joypad rufen dieselbe Funktion auf.
 - Beim Fortsetzen verarbeitet Clearing wieder Eingaben. Ein zuvor angeklickter Weg bleibt gespeichert, bis er endet oder du selbst lenkst.
 
 Die Totzone gilt für die laufende Sitzung. Nach einem Neustart gilt wieder der Anfangswert.
+
+## Wie erkenne ich die aktuelle Auswahl?
+
+Mit **M** öffnest und schließt du das Menü. Die Variable `selected` enthält die Nummer der aktiven Zeile. Die Zählung beginnt bei 0. Bei der Auswahl von „Steuerung“ ist der Wert deshalb 3. `_refresh` setzt den Pfeil vor den Text und `_highlight` färbt den Hintergrund orange. Bei der Totzone gehören die Tasten − und + zur selben Zeile.
+
+Die Variable `help_page` ist beim Spielen −1. In der Übersicht stehen 0, 1 und 2 für Tastatur, Joypad sowie Maus und Touch. `_page` wechselt die Seite. `_back` schließt mit Esc oder B zuerst die Übersicht und lässt „Steuerung“ ausgewählt. Die Welt bleibt dabei pausiert.

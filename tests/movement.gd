@@ -35,12 +35,32 @@ func _test_game() -> void:
 	Input.parse_input_event(stick)
 	await _frames(15)
 	assert(hero.position.x > origin.x and game.pad, "Stick")
-	_key(KEY_ESCAPE,true)
+	_key(KEY_M,true)
 	await _frames(3)
-	_key(KEY_ESCAPE,false)
+	_key(KEY_M,false)
 	origin = hero.position
 	await _frames(8)
 	assert(game.menu and origin == hero.position, "Pause")
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	await _frames(3)
+	for code in [KEY_UP, KEY_ENTER, KEY_RIGHT, KEY_RIGHT]:
+		_key(code,true)
+		await _frames(2)
+		_key(code,false)
+		await _frames(2)
+	assert(game.guide.visible and game.help_page == 2, "Steuerung durchblättern")
+	assert(hero.position == origin, "Pause während der Hilfe")
+	_key(KEY_ESCAPE,true)
+	await _frames(2)
+	_key(KEY_ESCAPE,false)
+	assert(game.panel.visible and game.selected == 3, "Zurück zur Auswahl")
+	var down := InputEventJoypadButton.new()
+	down.button_index = JOY_BUTTON_DPAD_DOWN
+	down.pressed = true
+	Input.parse_input_event(down)
+	await _frames(3)
+	assert(game.selected == 0, "Joypad-Auswahl")
 	var button := InputEventJoypadButton.new()
 	button.button_index = JOY_BUTTON_A
 	button.pressed = true
