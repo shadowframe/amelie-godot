@@ -61,6 +61,8 @@ func _test_game() -> void:
 	Input.parse_input_event(down)
 	await _frames(3)
 	assert(game.selected == 0, "Joypad-Auswahl")
+	assert(game.choices[0].text == "Weiter")
+	assert(game.choices[0].get_rect().has_point(game.selection_arrow.position), "Auswahlpfeil")
 	var button := InputEventJoypadButton.new()
 	button.button_index = JOY_BUTTON_A
 	button.pressed = true

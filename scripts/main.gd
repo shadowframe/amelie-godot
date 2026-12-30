@@ -8,6 +8,7 @@ var deadzone := 0.22
 var pad := false
 var menu := false
 var selected := 0
+var selection_arrow := Polygon2D.new()
 var panel := ColorRect.new()
 var label := Label.new()
 var hint := Label.new()
@@ -63,6 +64,10 @@ func _ready() -> void:
 	choices[1].position.x = 52
 	choices[1].custom_minimum_size.x = 176
 	_button(panel, "+", Vector2(36,28), _activate.bind(1,1)).position = Vector2(232,63)
+	# Draw the pointer independently of the browser's available font glyphs.
+	selection_arrow.polygon = PackedVector2Array([Vector2(0,-5), Vector2(8,0), Vector2(0,5)])
+	selection_arrow.color = Color("21192b")
+	panel.add_child(selection_arrow)
 	panel.color = Color("201e32f7")
 	panel.size = Vector2(280, 164)
 	$UI.add_child(panel)
@@ -128,6 +133,8 @@ func _layout_ui(window: Vector2, reference: float) -> void:
 			item.position.y = 31 + (32 + extra) * row
 			item.custom_minimum_size.y = 28 + extra
 			item.size.y = 28 + extra
+	var active := choices[selected]
+	selection_arrow.position = active.position + Vector2(10, floorf(active.size.y / 2))
 	panel.scale = Vector2.ONE * ui_scale
 	panel.position = ((window - panel.size * ui_scale) / 2).floor()
 	var guide_scale := minf(maxf(1.65, reference), minf(window.x / 304, window.y / 236))
@@ -270,7 +277,7 @@ func _refresh() -> void:
 	label.text = "AMELIE     /     Waldlichtung     ·     0.1.1"
 	var rows := ["Weiter", "Stick-Totzone   %d %%" % roundi(deadzone * 100), "Vollbild umschalten", "Steuerung"]
 	for i in rows.size():
-		choices[i].text = ("▶  " if i == selected else "") + rows[i]
+		choices[i].text = rows[i]
 	for item in panel.get_children():
 		if item is Button:
 			_highlight(item, choices[selected] == item or (selected == 1 and not choices.has(item)))
