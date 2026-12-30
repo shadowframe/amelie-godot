@@ -1,9 +1,9 @@
-# Erster rundenbasierter Kampf
+# Rundenkampf
 
-Auf dem rechten Weg patrouilliert ein Schleim. Bei Berührung wird die Welt angehalten und der Kampf beginnt. Die Auswahl erfolgt mit WASD, Pfeiltasten oder Steuerkreuz und E, Enter oder A. Alle Aktionen sind auch anklickbar.
+Bei Kontakt mit dem Schleim beginnt ein Kampf. Mit WASD, Pfeiltasten oder Steuerkreuz wählst du einen Befehl, mit E, Enter oder A bestätigst du. Maus und Touch bedienen die Schaltflächen direkt.
 
-Amelie beginnt mit 20 Lebenspunkten und einem Heiltrank. Der Schleim hat 16 Lebenspunkte und greift abwechselnd mit 3 und 9 Schaden an. Ein Angriff verursacht 4 Schaden. Verteidigen begrenzt den nächsten Treffer auf 1 Schaden. Der Heiltrank heilt bis zu 8 Punkte und verbraucht eine Runde. Flucht gelingt sofort.
+Amelie startet mit 60 TP, Tempo 12, Kraft 12, Schutz 2 und 0 von maximal 3 Energie. Der Schleim hat 48 TP, Tempo 10, Kraft 10, Schutz 2 und die Schwächen Feuer und Stich. Die Zugleiste zeigt die aktuelle und die nächsten Einheiten. A steht für Amelie, S für den Schleim.
 
-Nach einem Sieg verschwindet der Schleim für die laufende Sitzung. Nach einer Niederlage startet Amelie erholt am Brunnen. Nach einer Flucht muss sie sich zunächst entfernen, bevor eine neue Begegnung ausgelöst wird. Ein dauerhafter Spielstand ist noch nicht implementiert.
+Angriff verursacht Kraft minus Schutz Schaden und gibt 1 Energie. Abwehr halbiert nach dem Schutzabzug den Schaden bis zum nächsten eigenen Zug und gibt 1 Energie. Ein Heiltrank heilt Kraft TP. Unter Skill gibt es Feuer für 1 Energie, Heilung für 2 und Stärkung für 3. Ein Feuertreffer auf die Schwäche setzt den nächsten Schleimzug aus und gewährt sofort eine Zusatzaktion. Pro eigenem Zug gibt es höchstens eine Zusatzaktion.
 
-Die Kampfregeln stehen in scripts/combat.gd. tests/combat.gd prüft Sieg, Verteidigung, Heilung, Flucht und Niederlage. Die Gegnergrafik und Kampfansicht sind erste Platzhalter.
+Die Regeln, Rundungen und Startwerte stehen im [Kampfsystemplan](10-kampfsystem-plan.md). Die erste Begegnung enthält je eine Einheit. Nach Sieg oder Niederlage führt Weiter zurück in die Welt. Die Testfälle für Zeitlinie, Schaden, Ressourcen und Break stehen in tests/combat.gd.

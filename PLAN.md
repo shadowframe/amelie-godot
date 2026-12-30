@@ -36,22 +36,9 @@
 
 Die Aktionen in Godots InputMap bündeln. Beim Wechsel des Eingabegeräts die Tastensymbole aktualisieren. Beim Öffnen eines Menüs den ersten sinnvollen Eintrag fokussieren und die Bewegung sperren. Ein gehaltener Knopf darf keine zweite Aktion auslösen.
 
-### 2 · Einen vollständigen Kampf bauen
+### 2 · Rundenkampf
 
-- [ ] Einen sichtbaren Gegner mit kurzer Patrouille platzieren. Als Platzhalter eine vorhandene Camelot-Figur verwenden, bis ein eigener Schleim verfügbar ist.
-- [ ] Bei Kontakt die Welt anhalten und die seitliche Kampfszene öffnen. Amelie steht links, der Gegner rechts. Lebenspunkte, angekündigte Gegneraktion und vier Befehle bleiben sichtbar.
-- [ ] Pro Runde erst die Wahl des Spielers abwarten, dann Amelies Aktion ausführen, auf Sieg prüfen und erst danach den Gegner handeln lassen. Während der Animationen Eingaben sperren. Die Kampflogik unabhängig von den Animationen testen.
-
-| Erste Testwerte | Wirkung |
-| --- | --- |
-| Amelie | 20 Lebenspunkte, ein Heiltrank |
-| Schleim | 16 Lebenspunkte, abwechselnd 3 und 9 Schaden |
-| Angriff | 4 Schaden |
-| Verteidigen | Der nächste Treffer dieser Runde verursacht höchstens 1 Schaden |
-| Trank | Heilt bis zu 8 Punkte, maximal bis 20. Bei voller Gesundheit oder leerem Vorrat gesperrt |
-| Fliehen | Gelingt sofort. Amelie kehrt vor den Kontaktpunkt zurück |
-
-**Bestanden**, wenn vier direkte Angriffe mit 5 verbleibenden Lebenspunkten zum Sieg führen und ein besiegter Gegner keinen Gegenschlag ausführt. Nach dem Sieg verschwindet er aus der Welt. Nach der Flucht ist ein neuer Kampf erst nach räumlicher Trennung möglich. Bei Niederlage startet Amelie erholt am Brunnen, behält den Questfortschritt und kann es erneut versuchen.
+Der erste Kampf gegen einen sichtbaren Schleim ist spielbar. Er verwendet vier Basiswerte, die sichtbare Zugleiste, Energie, Schwächen und höchstens eine Zusatzaktion pro Zug. Angriff, Skill, Abwehr und Item sind umgesetzt. Die detaillierten Regeln und die gewählten Startwerte stehen im [Kampfsystemplan](docs/10-kampfsystem-plan.md). Weitere Gegner und Gruppenmitglieder sind noch nicht eingebunden.
 
 ### 3 · Dorf, Schlüssel und Tor verbinden
 
